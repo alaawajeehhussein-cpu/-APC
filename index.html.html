@@ -1,0 +1,415 @@
+<!-- ... existing code ... -->
+    const DEFAULT_COURSES = [
+      // السنة الأولى (1.jpg) - يوم السبت
+      {
+        id: 'Y1-111', code: '111', year: 1,
+        ar: 'قواعد (1) ش1 ف1', en: 'Grammar (1) - Sec 1 T1',
+        instructorAr: 'د. ناصر عبد الحميد', instructorEn: 'Dr. Nasser Abdul Hamid',
+        roomAr: 'إنكليزي 35', roomEn: 'English 35',
+        day: 'Sat', start: '12:30', end: '14:00',
+        examDateLabelAr: 'الأحد 14/03/2027', examDateLabelEn: 'Sun 14/03/2027',
+        examDay: 'Sun', examDate: '2027-03-14', examTime: '12:00-13:00', examRoom: 'TBA'
+      },
+      {
+        id: 'Y1-115', code: '115', year: 1,
+        ar: 'ترجمة عامة (1) ش1 ف1', en: 'General Translation (1) - Sec 1 T1',
+        instructorAr: 'أ. لمى ونوس', instructorEn: 'Ms. Lama Wannous',
+        roomAr: 'إنكليزي 35', roomEn: 'English 35',
+        day: 'Sat', start: '11:00', end: '12:30',
+        examDateLabelAr: 'الخميس 08/04/2027', examDateLabelEn: 'Thu 08/04/2027',
+        examDay: 'Thu', examDate: '2027-04-08', examTime: '12:00-13:30', examRoom: 'TBA'
+      },
+      {
+        id: 'Y1-116', code: '116', year: 1,
+        ar: 'لغة عربية (1) ش1 ف1', en: 'Arabic (1) - Sec 1 T1',
+        instructorAr: 'د. رائد منصور', instructorEn: 'Dr. Raed Mansour',
+        roomAr: 'إنكليزي 35', roomEn: 'English 35',
+        day: 'Sat', start: '09:30', end: '11:00',
+        examDateLabelAr: 'الأربعاء 14/04/2027', examDateLabelEn: 'Wed 14/04/2027',
+        examDay: 'Wed', examDate: '2027-04-14', examTime: '12:00-13:30', examRoom: 'TBA'
+      },
+      {
+        id: 'Y1-114', code: '114', year: 1,
+        ar: 'كتابة (1) ش1 ف1', en: 'Writing (1) - Sec 1 T1',
+        instructorAr: 'د. فادي العيسى', instructorEn: 'Dr. Fadi Al-Issa',
+        roomAr: 'إنكليزي 35', roomEn: 'English 35',
+        day: 'Sat', start: '08:00', end: '09:30',
+        examDateLabelAr: 'الأحد 04/04/2027', examDateLabelEn: 'Sun 04/04/2027',
+        examDay: 'Sun', examDate: '2027-04-04', examTime: '12:00-13:30', examRoom: 'TBA'
+      },
+      {
+        id: 'Y1-113', code: '113', year: 1,
+        ar: 'المعاجم ش1 ف1', en: 'Dictionaries - Sec 1 T1',
+        instructorAr: 'أ. فادية آني', instructorEn: 'Ms. Fadia Ani',
+        roomAr: 'إنكليزي 35', roomEn: 'English 35',
+        day: 'Sat', start: '14:00', end: '15:30',
+        examDateLabelAr: 'الاثنين 22/03/2027', examDateLabelEn: 'Mon 22/03/2027',
+        examDay: 'Mon', examDate: '2027-03-22', examTime: '12:00-13:00', examRoom: 'TBA'
+      },
+      {
+        id: 'Y1-112', code: '112', year: 1,
+        ar: 'قراءة واستيعاب (1) ش1 ف1', en: 'Reading & Comprehension (1) - Sec 1 T1',
+        instructorAr: 'د. أحمد العيسى', instructorEn: 'Dr. Ahmad Al-Issa',
+        roomAr: 'إنكليزي 35', roomEn: 'English 35',
+        day: 'Sat', start: '15:30', end: '17:00',
+        examDateLabelAr: 'الاثنين 29/03/2027', examDateLabelEn: 'Mon 29/03/2027',
+        examDay: 'Mon', examDate: '2027-03-29', examTime: '12:00-13:00', examRoom: 'TBA'
+      },
+      {
+        id: 'Y1-126', code: '126', year: 1,
+        ar: 'لغة فرنسية (1) ف2', en: 'French (1) - T2',
+        instructorAr: 'أ. أكرم بربر', instructorEn: 'Mr. Akram Barbar',
+        roomAr: 'ق4 تعليم مفتوح', roomEn: 'Open Ed. Hall 4',
+        day: 'Sat', start: '08:00', end: '09:30',
+        examDateLabelAr: 'الاثنين 12/04/2027', examDateLabelEn: 'Mon 12/04/2027',
+        examDay: 'Mon', examDate: '2027-04-12', examTime: '12:00-13:00', examRoom: 'TBA'
+      },
+      {
+        id: 'Y1-121', code: '121', year: 1,
+        ar: 'قواعد (2) ف2', en: 'Grammar (2) - T2',
+        instructorAr: 'أ. لمى ونوس', instructorEn: 'Ms. Lama Wannous',
+        roomAr: 'ق4 تعليم مفتوح', roomEn: 'Open Ed. Hall 4',
+        day: 'Sat', start: '09:30', end: '11:00',
+        examDateLabelAr: 'الثلاثاء 06/04/2027', examDateLabelEn: 'Tue 06/04/2027',
+        examDay: 'Tue', examDate: '2027-04-06', examTime: '12:00-13:00', examRoom: 'TBA'
+      },
+      {
+        id: 'Y1-123', code: '123', year: 1,
+        ar: 'كتابة (2) ف2', en: 'Writing (2) - T2',
+        instructorAr: 'أ. فادية آني', instructorEn: 'Ms. Fadia Ani',
+        roomAr: 'ق4 تعليم مفتوح', roomEn: 'Open Ed. Hall 4',
+        day: 'Sat', start: '11:00', end: '12:30',
+        examDateLabelAr: 'الأربعاء 24/03/2027', examDateLabelEn: 'Wed 24/03/2027',
+        examDay: 'Wed', examDate: '2027-03-24', examTime: '12:00-13:30', examRoom: 'TBA'
+      },
+      {
+        id: 'Y1-122', code: '122', year: 1,
+        ar: 'قراءة واستيعاب (2) ف2', en: 'Reading & Comprehension (2) - T2',
+        instructorAr: 'د. أحمد العيسى', instructorEn: 'Dr. Ahmad Al-Issa',
+        roomAr: 'ق4 تعليم مفتوح', roomEn: 'Open Ed. Hall 4',
+        day: 'Sat', start: '12:30', end: '14:00',
+        examDateLabelAr: 'الثلاثاء 16/03/2027', examDateLabelEn: 'Tue 16/03/2027',
+        examDay: 'Tue', examDate: '2027-03-16', examTime: '12:00-13:00', examRoom: 'TBA'
+      },
+      {
+        id: 'Y1-124', code: '124', year: 1,
+        ar: 'الترجمة العامة (2) ف2', en: 'General Translation (2) - T2',
+        instructorAr: 'أ. جوليا اسماعيل', instructorEn: 'Ms. Julia Ismail',
+        roomAr: 'ق4 تعليم مفتوح', roomEn: 'Open Ed. Hall 4',
+        day: 'Sat', start: '14:00', end: '15:30',
+        examDateLabelAr: 'الأربعاء 31/03/2027', examDateLabelEn: 'Wed 31/03/2027',
+        examDay: 'Wed', examDate: '2027-03-31', examTime: '12:00-13:30', examRoom: 'TBA'
+      },
+      {
+        id: 'Y1-125', code: '125', year: 1,
+        ar: 'صوتيات (1) ف2', en: 'Phonetics (1) - T2',
+        instructorAr: 'أ. مهند مكي', instructorEn: 'Mr. Muhannad Makki',
+        roomAr: 'ق4 تعليم مفتوح', roomEn: 'Open Ed. Hall 4',
+        day: 'Sat', start: '15:30', end: '17:00',
+        examDateLabelAr: 'الأحد 18/04/2027', examDateLabelEn: 'Sun 18/04/2027',
+        examDay: 'Sun', examDate: '2027-04-18', examTime: '12:00-13:00', examRoom: 'TBA'
+      },
+
+      // السنة الثانية (2.jpg) - يوم السبت
+      {
+        id: 'Y2-214', code: '214', year: 2,
+        ar: 'صوتيات (2) ش1 ف1', en: 'Phonetics (2) - Sec 1 T1',
+        instructorAr: 'د. ناصر عبد الحميد', instructorEn: 'Dr. Nasser Abdul Hamid',
+        roomAr: 'إنكليزي 37', roomEn: 'English 37',
+        day: 'Sat', start: '08:00', end: '09:30',
+        examDateLabelAr: 'الاثنين 05/04/2027', examDateLabelEn: 'Mon 05/04/2027',
+        examDay: 'Mon', examDate: '2027-04-05', examTime: '12:00-13:30', examRoom: 'TBA'
+      },
+      {
+        id: 'Y2-211', code: '211', year: 2,
+        ar: 'قواعد (3) ش1 ف1', en: 'Grammar (3) - Sec 1 T1',
+        instructorAr: 'د. جلال راعي', instructorEn: 'Dr. Jalal Raee',
+        roomAr: 'إنكليزي 37', roomEn: 'English 37',
+        day: 'Sat', start: '09:30', end: '11:00',
+        examDateLabelAr: 'الاثنين 12/04/2027', examDateLabelEn: 'Mon 12/04/2027',
+        examDay: 'Mon', examDate: '2027-04-12', examTime: '12:00-13:00', examRoom: 'TBA'
+      },
+      {
+        id: 'Y2-212', code: '212', year: 2,
+        ar: 'الكتابة (3) ش1 ف1', en: 'Writing (3) - Sec 1 T1',
+        instructorAr: 'د. فادي العيسى', instructorEn: 'Dr. Fadi Al-Issa',
+        roomAr: 'إنكليزي 37', roomEn: 'English 37',
+        day: 'Sat', start: '11:00', end: '12:30',
+        examDateLabelAr: 'الأربعاء 24/03/2027', examDateLabelEn: 'Wed 24/03/2027',
+        examDay: 'Wed', examDate: '2027-03-24', examTime: '12:00-13:30', examRoom: 'TBA'
+      },
+      {
+        id: 'Y2-213', code: '213', year: 2,
+        ar: 'استماع ومحادثة (1) ش1 ف1', en: 'Listening & Speaking (1) - Sec 1 T1',
+        instructorAr: 'أ. لمى ابراهيم', instructorEn: 'Ms. Lama Ibrahim',
+        roomAr: 'إنكليزي 37', roomEn: 'English 37',
+        day: 'Sat', start: '12:30', end: '14:00',
+        examDateLabelAr: 'الاثنين 15/03/2027', examDateLabelEn: 'Mon 15/03/2027',
+        examDay: 'Mon', examDate: '2027-03-15', examTime: '12:00-13:30', examRoom: 'TBA'
+      },
+      {
+        id: 'Y2-215', code: '215', year: 2,
+        ar: 'ترجمة عامة (3) ش1 ف1', en: 'General Translation (3) - Sec 1 T1',
+        instructorAr: 'أ. لمى ونوس', instructorEn: 'Ms. Lama Wannous',
+        roomAr: 'إنكليزي 37', roomEn: 'English 37',
+        day: 'Sat', start: '14:00', end: '15:30',
+        examDateLabelAr: 'الاثنين 29/03/2027', examDateLabelEn: 'Mon 29/03/2027',
+        examDay: 'Mon', examDate: '2027-03-29', examTime: '12:00-13:30', examRoom: 'TBA'
+      },
+      {
+        id: 'Y2-216', code: '216', year: 2,
+        ar: 'لغة عربية (2) ش1 ف1', en: 'Arabic (2) - Sec 1 T1',
+        instructorAr: 'د. رائد منصور', instructorEn: 'Dr. Raed Mansour',
+        roomAr: 'إنكليزي 37', roomEn: 'English 37',
+        day: 'Sat', start: '15:30', end: '17:00',
+        examDateLabelAr: 'الخميس 15/04/2027', examDateLabelEn: 'Thu 15/04/2027',
+        examDay: 'Thu', examDate: '2027-04-15', examTime: '12:00-13:30', examRoom: 'TBA'
+      },
+      {
+        id: 'Y2-225', code: '225', year: 2,
+        ar: 'المدخل إلى علم الترجمة ف2', en: 'Intro to Translation Studies - T2',
+        instructorAr: 'د. ياسر ابراهيم', instructorEn: 'Dr. Yasser Ibrahim',
+        roomAr: 'ق5 تعليم مفتوح', roomEn: 'Open Ed. Hall 5',
+        day: 'Sat', start: '08:00', end: '09:30',
+        examDateLabelAr: 'الأربعاء 24/03/2027', examDateLabelEn: 'Wed 24/03/2027',
+        examDay: 'Wed', examDate: '2027-03-24', examTime: '12:00-13:00', examRoom: 'TBA'
+      },
+      {
+        id: 'Y2-226', code: '226', year: 2,
+        ar: 'اللغة الفرنسية (2) ف2', en: 'French (2) - T2',
+        instructorAr: 'أ. أكرم بربر', instructorEn: 'Mr. Akram Barbar',
+        roomAr: 'ق5 تعليم مفتوح', roomEn: 'Open Ed. Hall 5',
+        day: 'Sat', start: '09:30', end: '11:00',
+        examDateLabelAr: 'الاثنين 19/04/2027', examDateLabelEn: 'Mon 19/04/2027',
+        examDay: 'Mon', examDate: '2027-04-19', examTime: '12:00-13:00', examRoom: 'TBA'
+      },
+      {
+        id: 'Y2-223', code: '223', year: 2,
+        ar: 'الترجمة العامة (4) ف2', en: 'General Translation (4) - T2',
+        instructorAr: 'أ. جوليا اسماعيل', instructorEn: 'Ms. Julia Ismail',
+        roomAr: 'ق5 تعليم مفتوح', roomEn: 'Open Ed. Hall 5',
+        day: 'Sat', start: '11:00', end: '12:30',
+        examDateLabelAr: 'الثلاثاء 16/03/2027', examDateLabelEn: 'Tue 16/03/2027',
+        examDay: 'Tue', examDate: '2027-03-16', examTime: '12:00-13:30', examRoom: 'TBA'
+      },
+      {
+        id: 'Y2-222', code: '222', year: 2,
+        ar: 'نصوص ثقافية ف2', en: 'Cultural Texts - T2',
+        instructorAr: 'د. سوزي غريب', instructorEn: 'Dr. Suzi Ghareeb',
+        roomAr: 'ق5 تعليم مفتوح', roomEn: 'Open Ed. Hall 5',
+        day: 'Sat', start: '12:30', end: '14:00',
+        examDateLabelAr: 'الأربعاء 31/03/2027', examDateLabelEn: 'Wed 31/03/2027',
+        examDay: 'Wed', examDate: '2027-03-31', examTime: '12:00-13:00', examRoom: 'TBA'
+      },
+      {
+        id: 'Y2-224', code: '224', year: 2,
+        ar: 'استماع ومحادثة (2) ف2', en: 'Listening & Speaking (2) - T2',
+        instructorAr: 'أ. لمى ابراهيم', instructorEn: 'Ms. Lama Ibrahim',
+        roomAr: 'ق5 تعليم مفتوح', roomEn: 'Open Ed. Hall 5',
+        day: 'Sat', start: '14:00', end: '15:30',
+        examDateLabelAr: 'الثلاثاء 06/04/2027', examDateLabelEn: 'Tue 06/04/2027',
+        examDay: 'Tue', examDate: '2027-04-06', examTime: '12:00-13:30', examRoom: 'TBA'
+      },
+      {
+        id: 'Y2-221', code: '221', year: 2,
+        ar: 'قواعد (4) ف2', en: 'Grammar (4) - T2',
+        instructorAr: 'أ. لانا خضرو', instructorEn: 'Ms. Lana Khaddro',
+        roomAr: 'ق5 تعليم مفتوح', roomEn: 'Open Ed. Hall 5',
+        day: 'Sat', start: '15:30', end: '17:00',
+        examDateLabelAr: 'الثلاثاء 13/04/2027', examDateLabelEn: 'Tue 13/04/2027',
+        examDay: 'Tue', examDate: '2027-04-13', examTime: '12:00-13:00', examRoom: 'TBA'
+      },
+
+      // السنة الثالثة (3.jpg) - يوم السبت
+      {
+        id: 'Y3-312', code: '312', year: 3,
+        ar: 'ترجمة تخصصية (1) سياسية وإعلامية ش1 ف1', en: 'Specialized Translation (1): Political & Media - Sec 1 T1',
+        instructorAr: 'أ. جوليا اسماعيل', instructorEn: 'Ms. Julia Ismail',
+        roomAr: 'إنكليزي 39', roomEn: 'English 39',
+        day: 'Sat', start: '08:00', end: '09:30',
+        examDateLabelAr: 'الاثنين 15/03/2027', examDateLabelEn: 'Mon 15/03/2027',
+        examDay: 'Mon', examDate: '2027-03-15', examTime: '09:30-11:00', examRoom: 'TBA'
+      },
+      {
+        id: 'Y3-314', code: '314', year: 3,
+        ar: 'ترجمة تتبعية ومنظورة ش1 ف1', en: 'Consecutive & Sight Translation - Sec 1 T1',
+        instructorAr: 'أ. أسامة ابراهيم', instructorEn: 'Mr. Osama Ibrahim',
+        roomAr: 'إنكليزي 39', roomEn: 'English 39',
+        day: 'Sat', start: '09:30', end: '11:00',
+        examDateLabelAr: 'الأربعاء 24/03/2027', examDateLabelEn: 'Wed 24/03/2027',
+        examDay: 'Wed', examDate: '2027-03-24', examTime: '09:30-11:00', examRoom: 'TBA'
+      },
+      {
+        id: 'Y3-311', code: '311', year: 3,
+        ar: 'علم اللغة والتراكيب ش1 ف1', en: 'Syntax & Semantics - Sec 1 T1',
+        instructorAr: 'د. جلال راعي', instructorEn: 'Dr. Jalal Raee',
+        roomAr: 'إنكليزي 39', roomEn: 'English 39',
+        day: 'Sat', start: '11:00', end: '12:30',
+        examDateLabelAr: 'الاثنين 05/04/2027', examDateLabelEn: 'Mon 05/04/2027',
+        examDay: 'Mon', examDate: '2027-04-05', examTime: '09:30-11:00', examRoom: 'TBA'
+      },
+      {
+        id: 'Y3-313', code: '313', year: 3,
+        ar: 'ترجمة تخصصية (2) تجارية واقتصادية ش1 ف1', en: 'Specialized Translation (2): Commercial & Econ - Sec 1 T1',
+        instructorAr: 'أ. لانا خضرو', instructorEn: 'Ms. Lana Khaddro',
+        roomAr: 'إنكليزي 39', roomEn: 'English 39',
+        day: 'Sat', start: '12:30', end: '14:00',
+        examDateLabelAr: 'الاثنين 19/04/2027', examDateLabelEn: 'Mon 19/04/2027',
+        examDay: 'Mon', examDate: '2027-04-19', examTime: '09:30-11:00', examRoom: 'TBA'
+      },
+      {
+        id: 'Y3-315', code: '315', year: 3,
+        ar: 'لغة عربية (3) ش1 ف1', en: 'Arabic (3) - Sec 1 T1',
+        instructorAr: 'د. حكمت بربهان', instructorEn: 'Dr. Hikmat Barbahan',
+        roomAr: 'إنكليزي 39', roomEn: 'English 39',
+        day: 'Sat', start: '14:00', end: '15:30',
+        examDateLabelAr: 'الاثنين 12/04/2027', examDateLabelEn: 'Mon 12/04/2027',
+        examDay: 'Mon', examDate: '2027-04-12', examTime: '09:30-11:00', examRoom: 'TBA'
+      },
+      {
+        id: 'Y3-324', code: '324', year: 3,
+        ar: 'ترجمة تخصصية (4) علمية ف2', en: 'Specialized Translation (4): Scientific - T2',
+        instructorAr: 'د. جلال عثمان', instructorEn: 'Dr. Jalal Othman',
+        roomAr: 'ق6 تعليم مفتوح', roomEn: 'Open Ed. Hall 6',
+        day: 'Sat', start: '08:00', end: '09:30',
+        examDateLabelAr: 'الأربعاء 24/03/2027', examDateLabelEn: 'Wed 24/03/2027',
+        examDay: 'Wed', examDate: '2027-03-24', examTime: '09:30-11:00', examRoom: 'TBA'
+      },
+      {
+        id: 'Y3-321', code: '321', year: 3,
+        ar: 'نظريات الترجمة ف2', en: 'Translation Theories - T2',
+        instructorAr: 'د. ياسر ابراهيم', instructorEn: 'Dr. Yasser Ibrahim',
+        roomAr: 'ق6 تعليم مفتوح', roomEn: 'Open Ed. Hall 6',
+        day: 'Sat', start: '09:30', end: '11:00',
+        examDateLabelAr: 'الأحد 14/03/2027', examDateLabelEn: 'Sun 14/03/2027',
+        examDay: 'Sun', examDate: '2027-03-14', examTime: '09:30-10:30', examRoom: 'TBA'
+      },
+      {
+        id: 'Y3-325', code: '325', year: 3,
+        ar: 'كتابة مقال ف2', en: 'Essay Writing - T2',
+        instructorAr: 'د. سوزي غريب', instructorEn: 'Dr. Suzi Ghareeb',
+        roomAr: 'ق6 تعليم مفتوح', roomEn: 'Open Ed. Hall 6',
+        day: 'Sat', start: '11:00', end: '12:30',
+        examDateLabelAr: 'الأربعاء 07/04/2027', examDateLabelEn: 'Wed 07/04/2027',
+        examDay: 'Wed', examDate: '2027-04-07', examTime: '09:30-11:00', examRoom: 'TBA'
+      },
+      {
+        id: 'Y3-323', code: '323', year: 3,
+        ar: 'ترجمة تخصصية (3) سياحية وآثارية ف2', en: 'Specialized Translation (3): Tourism & Archeology - T2',
+        instructorAr: 'د. ميماس سليمان', instructorEn: 'Dr. Mimas Suleiman',
+        roomAr: 'ق6 تعليم مفتوح', roomEn: 'Open Ed. Hall 6',
+        day: 'Sat', start: '12:30', end: '14:00',
+        examDateLabelAr: 'الاثنين 29/03/2027', examDateLabelEn: 'Mon 29/03/2027',
+        examDay: 'Mon', examDate: '2027-03-29', examTime: '09:30-11:00', examRoom: 'TBA'
+      },
+      {
+        id: 'Y3-322', code: '322', year: 3,
+        ar: 'لغويات مقارنة ف2', en: 'Comparative Linguistics - T2',
+        instructorAr: 'أ. مهند مكي', instructorEn: 'Mr. Muhannad Makki',
+        roomAr: 'ق6 تعليم مفتوح', roomEn: 'Open Ed. Hall 6',
+        day: 'Sat', start: '14:00', end: '15:30',
+        examDateLabelAr: 'الثلاثاء 13/04/2027', examDateLabelEn: 'Tue 13/04/2027',
+        examDay: 'Tue', examDate: '2027-04-13', examTime: '09:30-11:00', examRoom: 'TBA'
+      },
+
+      // السنة الرابعة (4.jpg) - يوم السبت
+      {
+        id: 'Y4-411', code: '411', year: 4,
+        ar: 'ترجمة أدبية (1) ش1 ف1', en: 'Literary Translation (1) - Sec 1 T1',
+        instructorAr: 'د. ميماس سليمان', instructorEn: 'Dr. Mimas Suleiman',
+        roomAr: 'علم اجتماع 42', roomEn: 'Sociology 42',
+        day: 'Sat', start: '08:00', end: '09:30',
+        examDateLabelAr: 'الأحد 28/03/2027', examDateLabelEn: 'Sun 28/03/2027',
+        examDay: 'Sun', examDate: '2027-03-28', examTime: '09:30-11:00', examRoom: 'TBA'
+      },
+      {
+        id: 'Y4-415', code: '415', year: 4,
+        ar: 'لغة عربية (4) ش1 ف1', en: 'Arabic (4) - Sec 1 T1',
+        instructorAr: 'د. حكمت بربهان', instructorEn: 'Dr. Hikmat Barbahan',
+        roomAr: 'علم اجتماع 42', roomEn: 'Sociology 42',
+        day: 'Sat', start: '09:30', end: '11:00',
+        examDateLabelAr: 'الأربعاء 14/04/2027', examDateLabelEn: 'Wed 14/04/2027',
+        examDay: 'Wed', examDate: '2027-04-14', examTime: '09:30-11:00', examRoom: 'TBA'
+      },
+      {
+        id: 'Y4-414', code: '414', year: 4,
+        ar: 'ترجمة فورية (1) ش1 ف1', en: 'Simultaneous Interpreting (1) - Sec 1 T1',
+        instructorAr: 'د. ياسر ابراهيم', instructorEn: 'Dr. Yasser Ibrahim',
+        roomAr: 'علم اجتماع 42', roomEn: 'Sociology 42',
+        day: 'Sat', start: '11:00', end: '12:30',
+        examDateLabelAr: 'الأربعاء 07/04/2027', examDateLabelEn: 'Wed 07/04/2027',
+        examDay: 'Wed', examDate: '2027-04-07', examTime: '09:30-11:00', examRoom: 'TBA'
+      },
+      {
+        id: 'Y4-413', code: '413', year: 4,
+        ar: 'تخصصية (6) ش1 ف1', en: 'Specialized Translation (6) - Sec 1 T1',
+        instructorAr: 'د. جلال عثمان', instructorEn: 'Dr. Jalal Othman',
+        roomAr: 'علم اجتماع 42', roomEn: 'Sociology 42',
+        day: 'Sat', start: '12:30', end: '14:00',
+        examDateLabelAr: 'الأحد 21/03/2027', examDateLabelEn: 'Sun 21/03/2027',
+        examDay: 'Sun', examDate: '2027-03-21', examTime: '09:30-11:00', examRoom: 'TBA'
+      },
+      {
+        id: 'Y4-412', code: '412', year: 4,
+        ar: 'ترجمة تخصصية (5) ش1 ف1', en: 'Specialized Translation (5) - Sec 1 T1',
+        instructorAr: 'أ. أسامة ابراهيم', instructorEn: 'Mr. Osama Ibrahim',
+        roomAr: 'علم اجتماع 42', roomEn: 'Sociology 42',
+        day: 'Sat', start: '14:00', end: '15:30',
+        examDateLabelAr: 'الأحد 14/03/2027', examDateLabelEn: 'Sun 14/03/2027',
+        examDay: 'Sun', examDate: '2027-03-14', examTime: '09:30-11:00', examRoom: 'TBA'
+      },
+      {
+        id: 'Y4-425', code: '425', year: 4,
+        ar: 'دراسات لغوية تتعلق بالترجمة ف2', en: 'Translation-Related Linguistic Studies - T2',
+        instructorAr: 'أ. مهند مكي', instructorEn: 'Mr. Muhannad Makki',
+    function formatTimeRange12(rangeStr, lang = 'ar') {
+      if (!rangeStr) return '';
+      const parts = rangeStr.split('-').map(s => s.trim());
+      if (parts.length !== 2) return rangeStr;
+      const to12 = (t) => {
+        const match = t.match(/^(\d{1,2})[:.](\d{2})$/);
+        if (!match) return t;
+        let h = parseInt(match[1], 10);
+        const m = match[2];
+        // معالجة الصيغة الواردة في الجدول الجامعي مثل 13.00-12.00 (12:00 PM إلى 1:00 PM)
+        if (h === 13 && rangeStr.startsWith('13')) h = 13;
+        const period = h >= 12 ? 'PM' : 'AM';
+        const h12 = h % 12 === 0 ? 12 : h % 12;
+        return `${h12}:${m} ${lang === 'ar' ? (period === 'AM' ? 'ص' : 'م') : period}`;
+      };
+      const startLabel = to12(parts[0]);
+      const endLabel = to12(parts[1]);
+      // تصحيح الحالات المعكوسة في الجدول الأصلي مثل 13.00-12.00 لتصبح 12:00 PM - 1:00 PM
+      if (parts[0].startsWith('13') && parts[1].startsWith('12')) {
+        return lang === 'ar' ? '12:00 م – 1:00 م' : '12:00 PM – 1:00 PM';
+      }
+      return `${startLabel} – ${endLabel}`;
+    }
+
+    function formatExamTimeAmPm(rangeStr, lang = 'ar') {
+      if (!rangeStr) return '';
+      const parts = rangeStr.split('-').map(s => s.trim());
+      if (parts.length !== 2) return rangeStr;
+      if (parts[0].startsWith('13') && parts[1].startsWith('12')) {
+        return '12:00 PM – 1:00 PM';
+      }
+      const toAmPm = (t) => {
+        const match = t.match(/^(\d{1,2})[:.](\d{2})$/);
+        if (!match) return t;
+        const h = parseInt(match[1], 10);
+        const m = match[2];
+        const period = h >= 12 ? 'PM' : 'AM';
+        const h12 = h % 12 === 0 ? 12 : h % 12;
+        return `${h12}:${m} ${period}`;
+      };
+      return `${toAmPm(parts[0])} – ${toAmPm(parts[1])}`;
+    }
+    ];
+<!-- ... existing code ... -->
+          <div class="mt-2 flex flex-wrap gap-3 text-xs text-slate-500">
+            <span>${lang === 'ar' ? 'القاعة:' : 'Room:'} <strong class="text-slate-700">${lang === 'ar' ? c.roomAr : c.roomEn}</strong></span>
+            <span>${lang === 'ar' ? 'المدرس:' : 'Lecturer:'} <strong class="text-slate-700">${lang === 'ar' ? c.instructorAr : c.instructorEn}</strong></span>
+            <span>${lang === 'ar' ? 'الدوام:' : 'Meeting:'} <strong class="text-slate-700">${lang === 'ar' ? 'السبت' : 'Sat'} ${formatExamTimeAmPm(`${c.start}-${c.end}`, lang)}</strong></span>
+            <span>${lang === 'ar' ? 'الامتحان:' : 'Exam:'} <strong class="text-slate-700">${lang === 'ar' ? c.examDateLabelAr : c.examDateLabelEn} (${formatExamTimeAmPm(c.examTime, lang)})</strong></span>
+          </div>
+<!-- ... existing code ... -->
