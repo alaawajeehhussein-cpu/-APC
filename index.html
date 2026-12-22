@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>APC – Academic Planner & Companion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Grandstander:wght@400;600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    :root {
+      --navy: #0f294a;
+      --sky: #1e6fa8;
+      --sky-soft: #eaf4fc;
+      --gold: #c99a2e;
+      --gold-soft: #fdf7e6;
+      --green: #1f8a5b;
+      --green-soft: #e8f7f0;
+      --red: #c63b4b;
+      --red-soft: #fdecef;
+      --bg: #f6f9fc;
+      --card: #ffffff;
+      --border: #dce6f0;
+      --text: #132238;
+      --muted: #5d7088;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Grandstander', 'Tajawal', Calibri, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html[dir="rtl"] body {
+      font-family: Calibri, 'Tajawal', 'Grandstander', sans-serif;
+    }
+
+    .app-shell {
+      max-width: 960px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding-bottom: 84px;
+      background: var(--bg);
+    }
+
+    .ticker-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: linear-gradient(90deg, #b88922, #dfb44a, #b88922);
+      color: #fff;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+      box-shadow: 0 2px 10px rgba(15, 41, 74, 0.12);
+    }
+
+    .ticker-wrap.hidden-scroll {
+      transform: translateY(-100%);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .top-bar {
+      background: linear-gradient(135deg, var(--navy), var(--sky));
+      color: #fff;
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom-left-radius: 22px;
+      border-bottom-right-radius: 22px;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.18s ease;
+    }
+
+    .btn:hover { border-color: var(--sky); transform: translateY(-1px); }
+    .btn-primary { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .btn-gold { background: var(--gold-soft); color: #8c640d; border-color: #e7c97b; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 9px; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      box-shadow: 0 4px 16px rgba(15, 41, 74, 0.04);
+    }
+
+    .row-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      transition: 0.18s ease;
+    }
+
+    .row-strip.carried {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+    }
+
+    .row-strip.passed {
+      border-color: var(--green);
+      background: #f9fefb;
+    }
+
+    .exam-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+      gap: 12px;
+    }
+
+    .exam-box {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: 0 4px 14px rgba(15, 41, 74, 0.05);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+    .badge-new { background: var(--sky-soft); color: var(--sky); }
+    .badge-carried { background: var(--gold-soft); color: #8c640d; border: 1px solid #e7c97b; }
+    .badge-passed { background: var(--green-soft); color: var(--green); }
+
+    .grade-box-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .grade-input {
+      width: 58px;
+      padding: 5px 7px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 6px;
+      z-index: 50;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      padding: 4px 10px;
+      border-radius: 10px;
+    }
+
+    .nav-btn.active {
+      color: var(--navy);
+      background: var(--sky-soft);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 24, 43, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-card {
+      background: #fff;
+      border-radius: 20px;
+      width: 100%;
+      max-width: 540px;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    }
+
+    .profile-avatar {
+      width: 108px;
+      height: 108px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid var(--gold);
+      background: var(--sky-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 38px;
+      font-weight: 700;
+      color: var(--navy);
+      margin: 0 auto;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo, useRef } = React;
+
+    const STORAGE_KEY = 'apc_latakia_v2_state';
+
+    const COURSES = [
+      // Year 1
+      { id: 'y1-1', year: 1, term: 'S1', code: 'ENG101', en: 'Reading & Vocabulary 1', ar: 'قراءة ومفردات 1', section: '', teacher: 'Dr. H. Berber', room: 'Hall 101', satTime: '09:00 AM - 10:00 AM', examDayEn: 'Saturday', examDayAr: 'السبت', examDate: '14/03/2027', examTime: '10:00 AM - 11:00 AM', hours: 3 },
+      { id: 'y1-2', year: 1, term: 'S1', code: 'ENG102', en: 'Grammar 1 (Sec 1)', ar: 'قواعد 1 (ش1)', section: 'ش1', teacher: 'Dr. R. Barhan', room: 'Hall 102', satTime: '10:30 AM - 11:30 AM', examDayEn: 'Monday', examDayAr: 'الاثنين', examDate: '16/03/2027', examTime: '12:00 PM - 01:00 PM', hours: 3 },
+      { id: 'y1-3', year: 1, term: 'S1', code: 'ENG102-2', en: 'Grammar 1 (Sec 2)', ar: 'قواعد 1 (ش2)', section: 'ش2', teacher: 'Dr. R. Barhan', room: 'Hall 103', satTime: '12:00 PM - 01:00 PM', examDayEn: 'Monday', examDayAr: 'الاثنين', examDate: '16/03/2027', examTime: '12:00 PM - 01:00 PM', hours: 3 },
+      { id: 'y1-4', year: 1, term: 'S2', code: 'ENG103', en: 'Writing 1', ar: 'كتابة 1', section: '', teacher: 'Dr. M. Khadrou', room: 'Hall 104', satTime: '01:30 PM - 02:30 PM', examDayEn: 'Wednesday', examDayAr: 'الأربعاء', examDate: '18/03/2027', examTime: '10:00 AM - 11:00 AM', hours: 3 },
+
+      // Year 2
+      { id: 'y2-1', year: 2, term: 'S1', code: 'ENG201', en: 'Translation 1', ar: 'ترجمة 1', section: '', teacher: 'Dr. H. Berber', room: 'Hall 201', satTime: '10:30 AM - 11:30 AM', examDayEn: 'Sunday', examDayAr: 'الأحد', examDate: '15/03/2027', examTime: '12:00 PM - 01:00 PM', hours: 4 },
+      { id: 'y2-2', year: 2, term: 'S1', code: 'ENG202', en: 'Phonetics', ar: 'صوتيات', section: '', teacher: 'Dr. S. Mansour', room: 'Hall 202', satTime: '01:30 PM - 02:30 PM', examDayEn: 'Tuesday', examDayAr: 'الثلاثاء', examDate: '17/03/2027', examTime: '10:00 AM - 11:00 AM', hours: 3 },
+      { id: 'y2-3', year: 2, term: 'S2', code: 'ENG203', en: 'Short Story', ar: 'قصة قصيرة', section: '', teacher: 'Dr. M. Khadrou', room: 'Hall 203', satTime: '03:00 PM - 04:00 PM', examDayEn: 'Thursday', examDayAr: 'الخميس', examDate: '19/03/2027', examTime: '12:00 PM - 01:00 PM', hours: 3 },
+
+      // Year 3
+      { id: 'y3-1', year: 3, term: 'S1', code: 'ENG301', en: 'Syntax (Sec 1)', ar: 'نحو 1 (ش1)', section: 'ش1', teacher: 'Dr. R. Barhan', room: 'Hall 301', satTime: '12:00 PM - 01:00 PM', examDayEn: 'Sunday', examDayAr: 'الأحد', examDate: '21/03/2027', examTime: '10:00 AM - 11:00 AM', hours: 4 },
+      { id: 'y3-2', year: 3, term: 'S2', code: 'ENG302', en: 'Drama', ar: 'مسرحية', section: '', teacher: 'Dr. H. Berber', room: 'Hall 302', satTime: '02:00 PM - 03:00 PM', examDayEn: 'Tuesday', examDayAr: 'الثلاثاء', examDate: '23/03/2027', examTime: '12:00 PM - 01:00 PM', hours: 3 },
+      { id: 'y3-3', year: 3, term: 'S2', code: 'ENG303', en: 'Applied Linguistics', ar: 'لسانيات تطبيقية', section: '', teacher: 'Dr. L. Haddad', room: 'Hall 303', satTime: '05:00 PM - 06:00 PM', examDayEn: 'Thursday', examDayAr: 'الخميس', examDate: '25/03/2027', examTime: '10:00 AM - 11:00 AM', hours: 3 },
+
+      // Year 4
+      { id: 'y4-1', year: 4, term: 'S1', code: 'ENG401', en: 'Literary Criticism', ar: 'نقد أدبي', section: '', teacher: 'Dr. M. Khadrou', room: 'Hall 401', satTime: '11:00 AM - 12:00 PM', examDayEn: 'Monday', examDayAr: 'الاثنين', examDate: '22/03/2027', examTime: '10:00 AM - 11:00 AM', hours: 4 },
+      { id: 'y4-2', year: 4, term: 'S2', code: 'ENG402', en: 'Legal Translation', ar: 'ترجمة قانونية', section: '', teacher: 'Dr. H. Berber', room: 'Hall 402', satTime: '01:00 PM - 02:00 PM', examDayEn: 'Wednesday', examDayAr: 'الأربعاء', examDate: '24/03/2027', examTime: '12:00 PM - 01:00 PM', hours: 4 },
+    ];
+
+    const ANNOUNCEMENTS = [
+      { id: 1, titleEn: 'Exam Halls Notice', titleAr: 'إعلان قاعات الامتحان', bodyEn: 'Exam halls are announced the day before each exam. Saturday meetings remain in fixed halls.', bodyAr: 'تُعلن قاعات الامتحان قبل كل امتحان بيوم. قاعات اللقاءات العلمية يوم السبت ثابتة.' },
+      { id: 2, titleEn: 'Carried Courses Policy', titleAr: 'تنويه المواد المحمولة', bodyEn: 'Grades 50+ move to Passed & GPA automatically. Grades 49 or below mark the course as Carried.', bodyAr: 'العلامة 50 فما فوق تُرحّل تلقائياً إلى الناجحة والمعدل. 49 فما دون تُعدّ محمولة.' },
+    ];
+
+    const TEXTS = {
+      en: {
+        appName: 'APC',
+        subtitle: 'Open Education · English Dept · Latakia',
+        home: 'Home',
+        meetings: 'Meetings',
+        exams: 'Exams',
+        years: 'Years',
+        me: 'Me',
+        back: 'Back',
+        myPlan: 'My Plan',
+        myPlanSub: 'Open Meetings, Exams & Years hub',
+        nextExam: 'Next Exam Countdown',
+        conflicts: 'Conflicts',
+        noConflicts: 'No schedule or exam conflicts detected.',
+        add: 'Add',
+        added: 'Added',
+        remove: 'Remove',
+        newCourse: 'New',
+        carriedCourse: 'Carried',
+        passedCourse: 'Passed',
+        roomTBD: 'Room announced the day before',
+        term: 'Term',
+        gpa: 'GPA',
+        passed: 'Passed',
+        carried: 'Carried',
+        hours: 'Hours',
+        editProfile: 'Edit Info',
+        changePhoto: 'Change Photo',
+        save: 'Save',
+        updates: 'Announcements & Archive',
+        yearLabel: 'Year',
+        allExams: 'All Exams by Year',
+        myExams: 'My Exams',
+        noSelected: 'No courses selected yet. Tap My Plan or Years to add courses.',
+      },
+      ar: {
+        appName: 'APC',
+        subtitle: 'التعليم المفتوح · قسم الإنكليزية · جامعة اللاذقية',
+        home: 'الرئيسية',
+        meetings: 'اللقاءات',
+        exams: 'الامتحانات',
+        years: 'السنوات',
+        me: 'ملفي',
+        back: 'رجوع',
+        myPlan: 'خطتي',
+        myPlanSub: 'نافذة اللقاءات والامتحانات والسنوات',
+        nextExam: 'العدّ التنازلي للامتحان القادم',
+        conflicts: 'التعارضات',
+        noConflicts: 'لا يوجد تعارض في الدوام أو الامتحانات.',
+        add: 'إضافة',
+        added: 'مضافة',
+        remove: 'إزالة',
+        newCourse: 'جديدة',
+        carriedCourse: 'محمولة',
+        passedCourse: 'ناجحة',
+        roomTBD: 'القاعة تُعلن قبل الامتحان بيوم',
+        term: 'الفصل',
+        gpa: 'المعدل',
+        passed: 'الناجحة',
+        carried: 'المحمولة',
+        hours: 'الساعات',
+        editProfile: 'تحرير المعلومات',
+        changePhoto: 'تغيير الصورة',
+        save: 'حفظ',
+        updates: 'الإعلانات والأرشيف',
+        yearLabel: 'السنة',
+        allExams: 'امتحانات السنوات',
+        myExams: 'امتحاناتي',
+        noSelected: 'لم تختر مواد بعد. افتح خطتي أو السنوات لإضافة المواد.',
+      }
+    };
+
+    function getGradeLabel(grade, lang) {
+      if (grade >= 90) return lang === 'ar' ? 'ممتاز' : 'Excellent';
+      if (grade >= 80) return lang === 'ar' ? 'جيد جداً' : 'Very Good';
+      if (grade >= 70) return lang === 'ar' ? 'جيد' : 'Good';
+      if (grade >= 60) return lang === 'ar' ? 'متوسط' : 'Fair';
+      if (grade >= 50) return lang === 'ar' ? 'مقبول' : 'Pass';
+      return lang === 'ar' ? 'راسب' : 'Fail';
+    }
+
+    function App() {
+      const [state, setState] = useState(() => {
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+          return saved || {
+            lang: 'ar',
+            tab: 'home',
+            history: ['home'],
+            selectedIds: ['y1-1', 'y1-2'],
+            grades: {}, // { [courseId]: number }
+            selectedYearFilter: 1,
+            profile: {
+              name: 'طالب APC',
+              studentId: '',
+              examId: '',
+              email: '',
+              phone: '',
+              year: '1',
+              photo: ''
+            },
+            showPlanModal: false,
+            recordModal: null, // 'passed' | 'carried' | 'hours' | null
+            editProfilePage: false,
+            showUpdatesModal: false
+          };
+        } catch {
+          return {
+            lang: 'ar', tab: 'home', history: ['home'], selectedIds: [], grades: {},
+            selectedYearFilter: 1,
+            profile: { name: 'طالب APC', studentId: '', examId: '', email: '', phone: '', year: '1', photo: '' },
+            showPlanModal: false, recordModal: null, editProfilePage: false, showUpdatesModal: false
+          };
+        }
+      });
+
+      const [draftGrades, setDraftGrades] = useState({});
+      const [hideTicker, setHideTicker] = useState(false);
+      const lastScrollY = useRef(0);
+      const fileInputRef = useRef(null);
+
+      const t = TEXTS[state.lang];
+      const isAr = state.lang === 'ar';
+
+      useEffect(() => {
+        document.documentElement.lang = state.lang;
+        document.documentElement.dir = isAr ? 'rtl' : 'ltr';
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      }, [state, isAr]);
+
+      useEffect(() => {
+        const onScroll = () => {
+          const y = window.scrollY;
+          if (y > 80 && y > lastScrollY.current) {
+            setHideTicker(true);
+          } else if (y < lastScrollY.current || y <= 20) {
+            setHideTicker(false);
+          }
+          lastScrollY.current = y;
+        };
+        window.addEventListener('scroll', onScroll, { passive: true });
+        return () => window.removeEventListener('scroll', onScroll);
+      }, []);
+
+      const navigateTo = (nextTab) => {
+        setState(prev => ({
+          ...prev,
+          tab: nextTab,
+          editProfilePage: false,
+          history: prev.history[prev.history.length - 1] === nextTab ? prev.history : [...prev.history, nextTab]
+        }));
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+
+      const goBack = () => {
+        setState(prev => {
+          if (prev.editProfilePage) return { ...prev, editProfilePage: false };
+          if (prev.history.length <= 1) return prev;
+          const nextHistory = prev.history.slice(0, -1);
+          return { ...prev, tab: nextHistory[nextHistory.length - 1], history: nextHistory };
+        });
+      };
+
+      const toggleCourse = (id) => {
+        setState(prev => {
+          const exists = prev.selectedIds.includes(id);
+          return {
+            ...prev,
+            selectedIds: exists ? prev.selectedIds.filter(x => x !== id) : [...prev.selectedIds, id]
+          };
+        });
+      };
+
+      const commitGrade = (courseId) => {
+        const raw = draftGrades[courseId];
+        if (raw === undefined || raw === '') return;
+        const num = Math.max(0, Math.min(100, Number(raw)));
+        if (Number.isNaN(num)) return;
+        setState(prev => ({
+          ...prev,
+          grades: { ...prev.grades, [courseId]: num }
+        }));
+      };
+
+      const selectedCourses = useMemo(
+        () => COURSES.filter(c => state.selectedIds.includes(c.id)),
+        [state.selectedIds]
+      );
+
+      const passedCourses = useMemo(
+        () => COURSES.filter(c => typeof state.grades[c.id] === 'number' && state.grades[c.id] >= 50),
+        [state.grades]
+      );
+
+      const carriedCourses = useMemo(
+        () => COURSES.filter(c => typeof state.grades[c.id] === 'number' && state.grades[c.id] < 50),
+        [state.grades]
+      );
+
+      const totalPassedHours = useMemo(
+        () => passedCourses.reduce((sum, c) => sum + (c.hours || 1), 0),
+        [passedCourses]
+      );
+
+      const gpa = useMemo(() => {
+        if (!passedCourses.length) return '0.00';
+        const weighted = passedCourses.reduce((sum, c) => sum + state.grades[c.id] * (c.hours || 1), 0);
+        return (weighted / totalPassedHours).toFixed(2);
+      }, [passedCourses, state.grades, totalPassedHours]);
+
+      const conflicts = useMemo(() => {
+        const list = [];
+        for (let i = 0; i < selectedCourses.length; i++) {
+          for (let j = i + 1; j < selectedCourses.length; j++) {
+            const a = selectedCourses[i];
+            const b = selectedCourses[j];
+            if (a.satTime === b.satTime) {
+              list.push(isAr ? `تعارض دوام السبت: ${a.ar} مع ${b.ar}` : `Saturday conflict: ${a.en} & ${b.en}`);
+            }
+            const sameBaseCode = a.code.split('-')[0] === b.code.split('-')[0];
+            if (!sameBaseCode && a.examDate === b.examDate && a.examTime === b.examTime) {
+              list.push(isAr ? `تعارض امتحان: ${a.ar} مع ${b.ar}` : `Exam conflict: ${a.en} & ${b.en}`);
+            }
+          }
+        }
+        return list;
+      }, [selectedCourses, isAr]);
+
+      const handlePhotoUpload = (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          setState(prev => ({ ...prev, profile: { ...prev.profile, photo: String(reader.result) } }));
+        };
+        reader.readAsDataURL(file);
+      };
+
+      const renderCourseStatus = (course) => {
+        const g = state.grades[course.id];
+        if (typeof g === 'number' && g >= 50) {
+          return <span className="badge badge-passed">✓ {t.passedCourse} ({g})</span>;
+        }
+        if (typeof g === 'number' && g < 50) {
+          return <span className="badge badge-carried">↻ {t.carriedCourse} ({g})</span>;
+        }
+        return <span className="badge badge-new">{t.newCourse}</span>;
+      };
+
+      return (
+        <div className="app-shell">
+          <div className={`ticker-wrap ${hideTicker ? 'hidden-scroll' : ''}`} onClick={() => setState(p => ({ ...p, showUpdatesModal: true }))}>
+            <span>🔔</span>
+            <div style={{ fontSize: 13, fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+              {isAr ? ANNOUNCEMENTS[0].bodyAr : ANNOUNCEMENTS[0].bodyEn}
+            </div>
+          </div>
+
+          <header className="top-bar">
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              {state.history.length > 1 || state.editProfilePage ? (
+                <button className="btn btn-sm" onClick={goBack}>← {t.back}</button>
+              ) : null}
+              <div>
+                <div style={{ fontSize: 20, fontWeight: 700, lineHeight: 1.1 }}>{t.appName}</div>
+                <div style={{ fontSize: 11, opacity: 0.9 }}>{t.subtitle}</div>
+              </div>
+            </div>
+            <button
+              className="btn btn-sm"
+              onClick={() => setState(p => ({ ...p, lang: p.lang === 'ar' ? 'en' : 'ar' }))}
+            >
+              {isAr ? 'EN' : 'العربية'}
+            </button>
+          </header>
+
+          <main style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 12 }}>
+            {state.tab === 'home' && (
+              <>
+                <button className="row-strip" onClick={() => setState(p => ({ ...p, showPlanModal: true }))}>
+                  <div>
+                    <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--navy)' }}>🗂️ {t.myPlan}</div>
+                    <div style={{ fontSize: 12, color: 'var(--muted)' }}>{t.myPlanSub}</div>
+                  </div>
+                  <span className="badge badge-new">{selectedCourses.length}</span>
+                </button>
+
+                <div className="card">
+                  <div style={{ fontSize: 12, color: 'var(--muted)', fontWeight: 700 }}>{t.nextExam}</div>
+                  {selectedCourses[0] ? (
+                    <div style={{ marginTop: 6, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+                      <div>
+                        <div style={{ fontSize: 17, fontWeight: 700, color: 'var(--navy)' }}>
+                          {isAr ? selectedCourses[0].ar : selectedCourses[0].en}
+                        </div>
+                        <div style={{ fontSize: 13, color: 'var(--muted)' }}>
+                          {(isAr ? selectedCourses[0].examDayAr : selectedCourses[0].examDayEn)} {selectedCourses[0].examDate} · {selectedCourses[0].examTime}
+                        </div>
+                      </div>
+                      <span className="badge badge-carried">{t.roomTBD}</span>
+                    </div>
+                  ) : (
+                    <div style={{ marginTop: 6, fontSize: 13, color: 'var(--muted)' }}>{t.noSelected}</div>
+                  )}
+                </div>
+
+                <div className="card">
+                  <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--navy)', marginBottom: 6 }}>
+                    ⚡ {t.conflicts} ({conflicts.length})
+                  </div>
+                  {conflicts.length === 0 ? (
+                    <div style={{ fontSize: 13, color: 'var(--green)' }}>{t.noConflicts}</div>
+                  ) : (
+                    conflicts.map((c, idx) => (
+                      <div key={idx} style={{ fontSize: 13, color: 'var(--red)', fontWeight: 600 }}>• {c}</div>
+                    ))
+                  )}
+                </div>
+              </>
+            )}
+
+            {state.tab === 'meetings' && (
+              <>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <h2 style={{ margin: 0, fontSize: 18 }}>{t.meetings}</h2>
+                  <button className="btn btn-sm btn-gold" onClick={() => setState(p => ({ ...p, showPlanModal: true }))}>
+                    {t.myPlan}
+                  </button>
+                </div>
+
+                {selectedCourses.length === 0 && (
+                  <div className="card" style={{ color: 'var(--muted)', fontSize: 14 }}>{t.noSelected}</div>
+                )}
+
+                {selectedCourses.map(course => {
+                  const g = state.grades[course.id];
+                  const rowClass = typeof g === 'number' ? (g >= 50 ? 'passed' : 'carried') : '';
+                  return (
+                    <div key={course.id} className={`row-strip ${rowClass}`}>
+                      <div style={{ minWidth: 0 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                          <strong style={{ fontSize: 15 }}>{isAr ? course.ar : course.en}</strong>
+                          {renderCourseStatus(course)}
+                        </div>
+                        <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 3 }}>
+                          {t.term}: {course.term} · {course.satTime} · {course.room} · {course.teacher}
+                        </div>
+                      </div>
+
+                      <div className="grade-box-wrap">
+                        <input
+                          type="number"
+                          min="0"
+                          max="100"
+                          className="grade-input"
+                          placeholder="0-100"
+                          value={draftGrades[course.id] ?? (g ?? '')}
+                          onChange={e => setDraftGrades(p => ({ ...p, [course.id]: e.target.value }))}
+                        />
+                        <button className="btn btn-sm btn-primary" onClick={() => commitGrade(course.id)} title={t.save}>
+                          ✓
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </>
+            )}
+
+            {state.tab === 'exams' && (
+              <>
+                <h2 style={{ margin: 0, fontSize: 18 }}>{t.myExams}</h2>
+                {selectedCourses.length === 0 ? (
+                  <div className="card" style={{ color: 'var(--muted)', fontSize: 14 }}>{t.noSelected}</div>
+                ) : (
+                  <div className="exam-grid">
+                    {selectedCourses.map(course => (
+                      <div key={course.id} className="exam-box">
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                          <span className="badge badge-new">{t.term}: {course.term}</span>
+                          {renderCourseStatus(course)}
+                        </div>
+                        <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--navy)' }}>
+                          {isAr ? course.ar : course.en}
+                        </div>
+                        <div style={{ fontSize: 13, fontWeight: 700 }}>
+                          {(isAr ? course.examDayAr : course.examDayEn)} · {course.examDate}
+                        </div>
+                        <div style={{ fontSize: 12, color: 'var(--muted)' }}>{course.examTime}</div>
+                        <div style={{ fontSize: 11, color: '#8c640d', marginTop: 2 }}>{t.roomTBD}</div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                <h3 style={{ margin: '10px 0 0', fontSize: 16 }}>{t.allExams}</h3>
+                {[1, 2, 3, 4].map(yr => (
+                  <div key={yr} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--sky)' }}>{t.yearLabel} {yr}</div>
+                    <div className="exam-grid">
+                      {COURSES.filter(c => c.year === yr).map(course => (
+                        <div key={course.id} className="exam-box">
+                          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                            <span className="badge badge-new">{t.term}: {course.term}</span>
+                            {renderCourseStatus(course)}
+                          </div>
+                          <div style={{ fontSize: 15, fontWeight: 700 }}>{isAr ? course.ar : course.en}</div>
+                          <div style={{ fontSize: 12, fontWeight: 700 }}>
+                            {(isAr ? course.examDayAr : course.examDayEn)} {course.examDate}
+                          </div>
+                          <div style={{ fontSize: 12, color: 'var(--muted)' }}>{course.examTime}</div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </>
+            )}
+
+            {state.tab === 'years' && (
+              <>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  {[1, 2, 3, 4].map(yr => (
+                    <button
+                      key={yr}
+                      className={`btn btn-sm ${state.selectedYearFilter === yr ? 'btn-primary' : ''}`}
+                      onClick={() => setState(p => ({ ...p, selectedYearFilter: yr }))}
+                    >
+                      {t.yearLabel} {yr}
+                    </button>
+                  ))}
+                </div>
+
+                {COURSES.filter(c => c.year === state.selectedYearFilter).map(course => {
+                  const isAdded = state.selectedIds.includes(course.id);
+                  const g = state.grades[course.id];
+                  const isCarried = typeof g === 'number' && g < 50;
+                  const isPassed = typeof g === 'number' && g >= 50;
+                  return (
+                    <div key={course.id} className={`row-strip ${isCarried ? 'carried' : isPassed ? 'passed' : ''}`}>
+                      <div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                          <strong style={{ fontSize: 15 }}>{isAr ? course.ar : course.en}</strong>
+                          {renderCourseStatus(course)}
+                        </div>
+                        <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 2 }}>
+                          {t.term}: {course.term} · {course.satTime} · {course.room}
+                        </div>
+                      </div>
+                      <button
+                        className={`btn btn-sm ${isAdded ? 'btn-gold' : 'btn-primary'}`}
+                        onClick={() => toggleCourse(course.id)}
+                      >
+                        {isAdded ? `✓ ${t.added}` : `+ ${t.add}`}
+                      </button>
+                    </div>
+                  );
+                })}
+              </>
+            )}
+
+            {state.tab === 'me' && !state.editProfilePage && (
+              <>
+                <div className="card" style={{ textAlign: 'center' }}>
+                  {state.profile.photo ? (
+                    <img src={state.profile.photo} alt="Profile" className="profile-avatar" />
+                  ) : (
+                    <div className="profile-avatar">{(state.profile.name || 'A')[0]}</div>
+                  )}
+                  <div style={{ fontSize: 18, fontWeight: 700, marginTop: 10 }}>{state.profile.name}</div>
+                  <div style={{ display: 'flex', justifyContent: 'center', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
+                    <button className="btn btn-sm" onClick={() => fileInputRef.current?.click()}>📷 {t.changePhoto}</button>
+                    <button className="btn btn-sm btn-primary" onClick={() => setState(p => ({ ...p, editProfilePage: true }))}>
+                      ✎ {t.editProfile}
+                    </button>
+                  </div>
+                  <input ref={fileInputRef} type="file" accept="image/*" style={{ display: 'none' }} onChange={handlePhotoUpload} />
+                </div>
+
+                <div className="card" style={{ textAlign: 'center' }}>
+                  <div style={{ fontSize: 12, color: 'var(--muted)', fontWeight: 700 }}>{t.gpa}</div>
+                  <div style={{ fontSize: 34, fontWeight: 700, color: 'var(--navy)' }}>{gpa}</div>
+                </div>
+
+                <div className="stats-grid">
+                  <button className="card" style={{ cursor: 'pointer', textAlign: 'center' }} onClick={() => setState(p => ({ ...p, recordModal: 'passed' }))}>
+                    <div style={{ fontSize: 22, fontWeight: 700, color: 'var(--green)' }}>{passedCourses.length}</div>
+                    <div style={{ fontSize: 12, fontWeight: 700 }}>{t.passed}</div>
+                  </button>
+                  <button className="card" style={{ cursor: 'pointer', textAlign: 'center' }} onClick={() => setState(p => ({ ...p, recordModal: 'carried' }))}>
+                    <div style={{ fontSize: 22, fontWeight: 700, color: '#8c640d' }}>{carriedCourses.length}</div>
+                    <div style={{ fontSize: 12, fontWeight: 700 }}>{t.carried}</div>
+                  </button>
+                  <button className="card" style={{ cursor: 'pointer', textAlign: 'center' }} onClick={() => setState(p => ({ ...p, recordModal: 'hours' }))}>
+                    <div style={{ fontSize: 22, fontWeight: 700, color: 'var(--sky)' }}>{totalPassedHours}</div>
+                    <div style={{ fontSize: 12, fontWeight: 700 }}>{t.hours}</div>
+                  </button>
+                </div>
+              </>
+            )}
+
+            {state.tab === 'me' && state.editProfilePage && (
+              <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                <h3 style={{ margin: 0 }}>{t.editProfile}</h3>
+                {['name', 'studentId', 'examId', 'email', 'phone', 'year'].map(field => (
+                  <label key={field} style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 13, fontWeight: 700 }}>
+                    {field}
+                    <input
+                      value={state.profile[field] || ''}
+                      onChange={e => setState(p => ({ ...p, profile: { ...p.profile, [field]: e.target.value } }))}
+                      style={{ padding: 9, borderRadius: 10, border: '1px solid var(--border)' }}
+                    />
+                  </label>
+                ))}
+                <button className="btn btn-primary" onClick={() => setState(p => ({ ...p, editProfilePage: false }))}>
+                  ✓ {t.save}
+                </button>
+              </div>
+            )}
+          </main>
+
+          {state.showPlanModal && (
+            <div className="modal-backdrop" onClick={() => setState(p => ({ ...p, showPlanModal: false }))}>
+              <div className="modal-card" onClick={e => e.stopPropagation()}>
+                <h3 style={{ marginTop: 0 }}>{t.myPlan}</h3>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                  <button className="row-strip" onClick={() => { setState(p => ({ ...p, showPlanModal: false })); navigateTo('meetings'); }}>
+                    <strong>📅 {t.meetings}</strong>
+                    <span>→</span>
+                  </button>
+                  <button className="row-strip" onClick={() => { setState(p => ({ ...p, showPlanModal: false })); navigateTo('exams'); }}>
+                    <strong>📝 {t.exams}</strong>
+                    <span>→</span>
+                  </button>
+                  <button className="row-strip" onClick={() => { setState(p => ({ ...p, showPlanModal: false })); navigateTo('years'); }}>
+                    <strong>🎓 {t.years}</strong>
+                    <span>→</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {state.recordModal && (
+            <div className="modal-backdrop" onClick={() => setState(p => ({ ...p, recordModal: null }))}>
+              <div className="modal-card" onClick={e => e.stopPropagation()}>
+                <h3 style={{ marginTop: 0 }}>
+                  {state.recordModal === 'passed' && t.passed}
+                  {state.recordModal === 'carried' && t.carried}
+                  {state.recordModal === 'hours' && t.hours}
+                </h3>
+                {state.recordModal === 'passed' && (
+                  passedCourses.length ? passedCourses.map(c => (
+                    <div key={c.id} className="row-strip passed" style={{ marginBottom: 8 }}>
+                      <div>
+                        <strong>{isAr ? c.ar : c.en}</strong>
+                        <div style={{ fontSize: 12, color: 'var(--muted)' }}>{t.yearLabel} {c.year} · {t.term}: {c.term} · {getGradeLabel(state.grades[c.id], state.lang)}</div>
+                      </div>
+                      <span className="badge badge-passed">{state.grades[c.id]}</span>
+                    </div>
+                  )) : <div style={{ color: 'var(--muted)' }}>—</div>
+                )}
+                {state.recordModal === 'carried' && (
+                  carriedCourses.length ? carriedCourses.map(c => (
+                    <div key={c.id} className="row-strip carried" style={{ marginBottom: 8 }}>
+                      <div>
+                        <strong>{isAr ? c.ar : c.en}</strong>
+                        <div style={{ fontSize: 12, color: 'var(--muted)' }}>{t.yearLabel} {c.year} · {t.term}: {c.term}</div>
+                      </div>
+                      <button
+                        className="btn btn-sm btn-gold"
+                        onClick={() => {
+                          setState(p => ({ ...p, recordModal: null, selectedYearFilter: c.year }));
+                          navigateTo('years');
+                        }}
+                      >
+                        ↻ {t.years}
+                      </button>
+                    </div>
+                  )) : <div style={{ color: 'var(--muted)' }}>—</div>
+                )}
+                {state.recordModal === 'hours' && (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    {[1, 2, 3, 4].map(yr => {
+                      const hrs = passedCourses.filter(c => c.year === yr).reduce((s, c) => s + (c.hours || 1), 0);
+                      return (
+                        <div key={yr} className="row-strip">
+                          <strong>{t.yearLabel} {yr}</strong>
+                          <span className="badge badge-new">{hrs}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {state.showUpdatesModal && (
+            <div className="modal-backdrop" onClick={() => setState(p => ({ ...p, showUpdatesModal: false }))}>
+              <div className="modal-card" onClick={e => e.stopPropagation()}>
+                <h3 style={{ marginTop: 0 }}>{t.updates}</h3>
+                {ANNOUNCEMENTS.map(a => (
+                  <div key={a.id} className="card" style={{ marginBottom: 10 }}>
+                    <strong>{isAr ? a.titleAr : a.titleEn}</strong>
+                    <div style={{ fontSize: 13, color: 'var(--muted)', marginTop: 4 }}>{isAr ? a.bodyAr : a.bodyEn}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <nav className="bottom-nav">
+            {[
+              ['home', '🏠', t.home],
+              ['meetings', '📅', t.meetings],
+              ['exams', '📝', t.exams],
+              ['years', '🎓', t.years],
+              ['me', '👤', t.me],
+            ].map(([key, icon, label]) => (
+              <button
+                key={key}
+                className={`nav-btn ${state.tab === key ? 'active' : ''}`}
+                onClick={() => navigateTo(key)}
+              >
+                <span style={{ fontSize: 17 }}>{icon}</span>
+                <span>{label}</span>
+              </button>
+            ))}
+          </nav>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
